@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Movie Tutorial Dashboard - Overview of Movies and Genres">
+    <title>Movie Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0f0f23;
+            --bg-secondary: #1a1a3e;
+            --bg-card: rgba(30, 30, 72, 0.6);
+            --bg-card-hover: rgba(40, 40, 90, 0.8);
+            --accent-primary: #6c63ff;
+            --accent-secondary: #a78bfa;
+            --accent-glow: rgba(108, 99, 255, 0.3);
+            --text-primary: #f0f0ff;
+            --text-secondary: #a0a0cc;
+            --text-muted: #6b6b99;
+            --border-color: rgba(108, 99, 255, 0.2);
+            --gradient-primary: linear-gradient(135deg, #6c63ff 0%, #a78bfa 100%);
+            --gradient-bg: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #0f0f23 100%);
+            --shadow-glow: 0 0 40px rgba(108, 99, 255, 0.15);
+            --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--gradient-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background particles */
+        .bg-decoration {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-decoration .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .bg-decoration .orb:nth-child(1) {
+            width: 400px; height: 400px;
+            background: #6c63ff;
+            top: -100px; left: -100px;
+            animation-delay: 0s;
+        }
+
+        .bg-decoration .orb:nth-child(2) {
+            width: 350px; height: 350px;
+            background: #a78bfa;
+            bottom: -100px; right: -100px;
+            animation-delay: -7s;
+        }
+
+        .bg-decoration .orb:nth-child(3) {
+            width: 250px; height: 250px;
+            background: #818cf8;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            animation-delay: -14s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(30px, -30px) scale(1.05); }
+            50% { transform: translate(-20px, 20px) scale(0.95); }
+            75% { transform: translate(15px, 15px) scale(1.02); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--accent-secondary);
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-badge .dot {
+            width: 8px; height: 8px;
+            background: #4ade80;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 12px;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 32px;
+            backdrop-filter: blur(20px);
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 3px;
+            background: var(--gradient-primary);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            background: var(--bg-card-hover);
+            box-shadow: var(--shadow-glow);
+            border-color: var(--accent-primary);
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-icon {
+            width: 56px; height: 56px;
+            border-radius: 16px;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: white;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(108, 99, 255, 0.3);
+        }
+
+        .stat-card:nth-child(2) .stat-icon {
+            background: linear-gradient(135deg, #a78bfa 0%, #c084fc 100%);
+            box-shadow: 0 4px 15px rgba(167, 139, 250, 0.3);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+            line-height: 1;
+        }
+
+        .stat-value .counter {
+            display: inline-block;
+            min-width: 40px;
+        }
+
+        .stat-description {
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Action Buttons */
+        .actions-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            margin-bottom: 20px;
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            cursor: pointer;
+            text-decoration: none;
+            color: var(--text-primary);
+            transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            backdrop-filter: blur(20px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-btn::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(108, 99, 255, 0.05), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .action-btn:hover::after {
+            left: 100%;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            background: var(--bg-card-hover);
+            border-color: var(--accent-primary);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .action-btn .icon-wrap {
+            width: 44px; height: 44px;
+            border-radius: 12px;
+            background: rgba(108, 99, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: var(--accent-secondary);
+            flex-shrink: 0;
+            transition: all 0.35s ease;
+        }
+
+        .action-btn:hover .icon-wrap {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(108, 99, 255, 0.3);
+        }
+
+        .action-btn .btn-text {
+            position: relative;
+            z-index: 1;
+        }
+
+        .action-btn .btn-text h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .action-btn .btn-text p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .action-btn .arrow {
+            margin-left: auto;
+            font-size: 1rem;
+            color: var(--text-muted);
+            transition: all 0.35s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .action-btn:hover .arrow {
+            color: var(--accent-secondary);
+            transform: translateX(4px);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding-top: 32px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .footer p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .footer .brand {
+            color: var(--accent-secondary);
+            font-weight: 600;
+        }
+
+        /* Loading animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header { animation: fadeInUp 0.6s ease-out; }
+        .stat-card:nth-child(1) { animation: fadeInUp 0.6s ease-out 0.1s both; }
+        .stat-card:nth-child(2) { animation: fadeInUp 0.6s ease-out 0.2s both; }
+        .actions-section { animation: fadeInUp 0.6s ease-out 0.3s both; }
+        .footer { animation: fadeInUp 0.6s ease-out 0.4s both; }
+
+        /* Counter animation */
+        @keyframes countUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .container { padding: 24px 16px; }
+            .header h1 { font-size: 2rem; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .actions-grid { grid-template-columns: 1fr; }
+            .stat-value { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated background -->
+    <div class="bg-decoration">
+        <div class="orb"></div>
+        <div class="orb"></div>
+        <div class="orb"></div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-badge">
+                <span class="dot"></span>
+                System Online
+            </div>
+            <h1>Movie Dashboard</h1>
+            <p>Monitor your movie database at a glance. Track movies, genres, and manage your collection.</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fa-solid fa-film"></i>
+                </div>
+                <div class="stat-label">Total Movies</div>
+                <div class="stat-value">
+                    <span class="counter" id="movieCount">—</span>
+                </div>
+                <div class="stat-description">Movies in your collection</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fa-solid fa-tags"></i>
+                </div>
+                <div class="stat-label">Total Genres</div>
+                <div class="stat-value">
+                    <span class="counter" id="genreCount">—</span>
+                </div>
+                <div class="stat-description">Genre categories available</div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="actions-section">
+            <div class="section-title">Quick Actions</div>
+            <div class="actions-grid">
+                <a href="/MovieDB/Movie" class="action-btn" id="goToMovies">
+                    <div class="icon-wrap">
+                        <i class="fa-solid fa-video"></i>
+                    </div>
+                    <div class="btn-text">
+                        <h3>Go to Movies</h3>
+                        <p>Manage your movie collection</p>
+                    </div>
+                    <div class="arrow">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </a>
+                <a href="/MovieDB/Genre" class="action-btn" id="goToGenres">
+                    <div class="icon-wrap">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                    <div class="btn-text">
+                        <h3>Go to Genres</h3>
+                        <p>Manage genre categories</p>
+                    </div>
+                    <div class="arrow">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Built with <span class="brand">Serenity Framework</span> &middot; Movie Tutorial</p>
+        </div>
+    </div>
+
+    <script>
+        // Fetch counts from Serenity API endpoints
+        document.addEventListener('DOMContentLoaded', function () {
+            // Anti-forgery token for Serenity services
+            function getCookie(name) {
+                var value = "; " + document.cookie;
+                var parts = value.split("; " + name + "=");
+                if (parts.length == 2) return parts.pop().split(";").shift();
+            }
+
+            function getToken() {
+                return getCookie('CSRF-TOKEN') || '';
+            }
+
+            function fetchCount(url, elementId) {
+                fetch('/Services/' + url + '/List', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': getToken()
+                    },
+                    body: JSON.stringify({ Take: 0, ContainsText: '' }),
+                    credentials: 'same-origin'
+                })
+                .then(function (response) { return response.json(); })
+                .then(function (data) {
+                    var count = data.TotalCount || 0;
+                    animateCounter(elementId, count);
+                })
+                .catch(function () {
+                    document.getElementById(elementId).textContent = '0';
+                });
+            }
+
+            function animateCounter(elementId, target) {
+                var el = document.getElementById(elementId);
+                var duration = 1200;
+                var start = 0;
+                var startTime = null;
+
+                function step(timestamp) {
+                    if (!startTime) startTime = timestamp;
+                    var progress = Math.min((timestamp - startTime) / duration, 1);
+                    var eased = 1 - Math.pow(1 - progress, 3);
+                    el.textContent = Math.floor(eased * target);
+                    if (progress < 1) {
+                        requestAnimationFrame(step);
+                    } else {
+                        el.textContent = target;
+                    }
+                }
+
+                requestAnimationFrame(step);
+            }
+
+            fetchCount('MovieDB/Movie', 'movieCount');
+            fetchCount('MovieDB/Genre', 'genreCount');
+        });
+    </script>
+</body>
+</html>
